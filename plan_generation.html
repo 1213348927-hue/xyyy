@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生成出行計劃</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: "SimHei", "Microsoft YaHei", "黑体", sans-serif;
+        }
+        .map-placeholder {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- 導航欄 -->
+    <nav class="bg-white shadow-sm fixed top-0 w-full z-50">
+        <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+            <a href="index.html" class="text-gray-600 hover:text-blue-500">
+                <i class="fas fa-arrow-left text-lg"></i>
+            </a>
+            <span class="text-lg font-semibold text-gray-800">生成計劃</span>
+            <button class="text-blue-500 text-sm font-medium">完成</button>
+        </div>
+    </nav>
+
+    <!-- 主內容區 -->
+    <main class="max-w-md mx-auto pt-16 pb-24">
+        <!-- 地圖視圖 -->
+        <div class="h-64 map-placeholder relative">
+            <div class="absolute inset-0 flex items-center justify-center">
+                <div class="text-center text-white">
+                    <i class="fas fa-map-marked-alt text-4xl mb-2"></i>
+                    <p class="text-sm">地圖視圖</p>
+                </div>
+            </div>
+            <!-- 位置標記 -->
+            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                <div class="w-4 h-4 bg-red-500 rounded-full border-2 border-white shadow-lg"></div>
+            </div>
+            <!-- 天氣信息 -->
+            <div class="absolute top-4 right-4 bg-white bg-opacity-90 rounded-lg px-3 py-2">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-sun text-yellow-500"></i>
+                    <span class="text-sm font-medium text-gray-800">28°C</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模式標籤 - 目的地規劃模式 -->
+        <div id="destination-mode" class="px-4 -mt-6 relative z-10">
+            <div class="bg-white rounded-xl shadow-lg p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <span class="inline-block bg-blue-50 text-blue-600 text-xs px-2 py-1 rounded-full font-medium">目的地規劃</span>
+                        <p class="text-xs text-gray-500 mt-1">目標：南丫島 • 預計到達：18:30</p>
+                    </div>
+                    <button class="text-gray-400 hover:text-blue-500">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                </div>
+                <div class="flex items-center space-x-2 text-xs text-gray-600">
+                    <i class="fas fa-map-marker-alt text-red-500"></i>
+                    <span>中環</span>
+                    <span class="mx-1">→</span>
+                    <i class="fas fa-flag-checkered text-blue-500"></i>
+                    <span>南丫島</span>
+                    <span class="mx-1">•</span>
+                    <i class="fas fa-walking"></i>
+                    <span>3.2公里</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 模式標籤 - 漫遊模式 -->
+        <div id="wander-mode" class="px-4 -mt-6 relative z-10 hidden">
+            <div class="bg-white rounded-xl shadow-lg p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <span class="inline-block bg-blue-50 text-blue-600 text-xs px-2 py-1 rounded-full font-medium">漫遊模式</span>
+                        <p class="text-xs text-gray-500 mt-1">沒有固定目的地，隨心探索</p>
+                    </div>
+                    <button class="text-gray-400 hover:text-blue-500">
+                        <i class="fas fa-sliders-h"></i>
+                    </button>
+                </div>
+                <div class="flex items-center space-x-2 text-xs text-gray-600">
+                    <i class="fas fa-map-marker-alt text-red-500"></i>
+                    <span>當前位置：中環</span>
+                    <span class="mx-1">•</span>
+                    <i class="fas fa-walking"></i>
+                    <span>已探索：1.8公里</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 計劃時間軸 -->
+        <div class="px-4 mt-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-800">行程安排</h2>
+                <button class="text-blue-500 text-sm font-medium flex items-center space-x-1">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>重新生成</span>
+                </button>
+            </div>
+
+            <!-- 時間軸項目 -->
+            <div class="space-y-4">
+                <!-- 項目1 -->
+                <div class="bg-white rounded-xl shadow-sm p-4 relative pl-10">
+                    <div class="absolute left-4 top-6 w-0.5 h-full bg-gray-200"></div>
+                    <div class="absolute left-0 top-4 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                        <span class="text-white text-xs font-bold">1</span>
+                    </div>
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2 mb-1">
+                                <span class="text-xs font-medium text-gray-500">14:30 - 15:30</span>
+                                <span class="text-xs bg-green-100 text-green-600 px-2 py-0.5 rounded-full">進行中</span>
+                            </div>
+                            <h3 class="font-semibold text-gray-800 mb-1">大館藝術展覽</h3>
+                            <p class="text-sm text-gray-600 mb-2">前中區警署建築群，藝術文化空間</p>
+                            <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                <span><i class="fas fa-star text-yellow-400"></i> 4.5</span>
+                                <span><i class="fas fa-walking"></i> 0.3km</span>
+                                <span><i class="fas fa-dollar-sign"></i> $80</span>
+                            </div>
+                            <div class="mt-2 flex flex-wrap gap-1">
+                                <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full text-xs">#藝術</span>
+                                <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full text-xs">#展覽</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col space-y-2 ml-2">
+                            <button class="w-8 h-8 bg-blue-50 text-blue-500 rounded-lg hover:bg-blue-100">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                            <button class="w-8 h-8 bg-gray-50 text-gray-500 rounded-lg hover:bg-gray-100">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 項目2 -->
+                <div class="bg-white rounded-xl shadow-sm p-4 relative pl-10">
+                    <div class="absolute left-4 top-6 w-0.5 h-full bg-gray-200"></div>
+                    <div class="absolute left-0 top-4 w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
+                        <span class="text-white text-xs font-bold">2</span>
+                    </div>
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2 mb-1">
+                                <span class="text-xs font-medium text-gray-500">15:45 - 16:30</span>
+                                <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">待進行</span>
+                            </div>
+                            <h3 class="font-semibold text-gray-800 mb-1">海港城街頭藝術節</h3>
+                            <p class="text-sm text-gray-600 mb-2">本地藝術家現場創作，互動工作坊</p>
+                            <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                <span><i class="fas fa-star text-yellow-400"></i> 4.7</span>
+                                <span><i class="fas fa-walking"></i> 1.2km</span>
+                                <span><i class="fas fa-dollar-sign"></i> 免費</span>
+                            </div>
+                            <div class="mt-2 flex flex-wrap gap-1">
+                                <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full text-xs">#藝術節</span>
+                                <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full text-xs">#社交活動</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col space-y-2 ml-2">
+                            <button class="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg hover:bg-gray-100">
+                                <i class="far fa-heart"></i>
+                            </button>
+                            <button class="w-8 h-8 bg-gray-50 text-gray-500 rounded-lg hover:bg-gray-100">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 項目3 -->
+                <div class="bg-white rounded-xl shadow-sm p-4 relative pl-10">
+                    <div class="absolute left-0 top-4 w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
+                        <span class="text-white text-xs font-bold">3</span>
+                    </div>
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2 mb-1">
+                                <span class="text-xs font-medium text-gray-500">16:45 - 18:00</span>
+                                <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">待進行</span>
+                            </div>
+                            <h3 class="font-semibold text-gray-800 mb-1" id="last-item-title">南丫島</h3>
+                            <p class="text-sm text-gray-600 mb-2" id="last-item-desc">終點站：離島探索，海邊步道和漁村風情</p>
+                            <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                <span><i class="fas fa-star text-yellow-400"></i> 4.6</span>
+                                <span><i class="fas fa-walking"></i> 1.7km</span>
+                                <span><i class="fas fa-dollar-sign"></i> $50-100</span>
+                            </div>
+                            <div class="mt-2 flex flex-wrap gap-1">
+                                <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full text-xs">#離島</span>
+                                <span class="px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full text-xs">#自然</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col space-y-2 ml-2">
+                            <button class="w-8 h-8 bg-gray-50 text-gray-400 rounded-lg hover:bg-gray-100">
+                                <i class="far fa-heart"></i>
+                            </button>
+                            <button class="w-8 h-8 bg-gray-50 text-gray-500 rounded-lg hover:bg-gray-100">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 偏好調整 -->
+        <div class="px-4 mt-6 mb-6">
+            <div class="bg-white rounded-xl shadow-sm p-4">
+                <h3 class="text-sm font-semibold text-gray-800 mb-3">調整偏好</h3>
+                <div class="flex flex-wrap gap-2">
+                    <button class="px-3 py-1.5 bg-blue-50 text-blue-600 rounded-full text-xs font-medium hover:bg-blue-100">
+                        <i class="fas fa-utensils mr-1"></i>美食
+                    </button>
+                    <button class="px-3 py-1.5 bg-blue-50 text-blue-600 rounded-full text-xs font-medium hover:bg-blue-100">
+                        <i class="fas fa-camera mr-1"></i>拍照
+                    </button>
+                    <button class="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-full text-xs font-medium hover:bg-gray-200">
+                        <i class="fas fa-palette mr-1"></i>文創
+                    </button>
+                    <button class="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-full text-xs font-medium hover:bg-gray-200">
+                        <i class="fas fa-mountain mr-1"></i>自然
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 底部操作欄 -->
+    <div class="fixed bottom-0 w-full bg-white border-t border-gray-200">
+        <div class="max-w-md mx-auto px-4 py-3 flex items-center space-x-3">
+            <button class="flex-1 bg-gray-100 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-200">
+                <i class="fas fa-redo mr-2"></i>重新生成
+            </button>
+            <a href="plan_detail.html" class="flex-1 bg-blue-500 text-white py-3 rounded-lg font-medium text-center hover:bg-blue-600">
+                查看詳情
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // 檢測URL參數，判斷是目的地規劃還是漫遊模式
+        const urlParams = new URLSearchParams(window.location.search);
+        const mode = urlParams.get('mode') || 'destination';
+        
+        if (mode === 'wander') {
+            // 顯示漫遊模式
+            document.getElementById('destination-mode').classList.add('hidden');
+            document.getElementById('wander-mode').classList.remove('hidden');
+            
+            // 修改最後一個項目的描述，移除"終點站"
+            const lastItemTitle = document.getElementById('last-item-title');
+            const lastItemDesc = document.getElementById('last-item-desc');
+            if (lastItemTitle) {
+                lastItemTitle.textContent = '赤柱';
+            }
+            if (lastItemDesc) {
+                lastItemDesc.textContent = '海邊小鎮，悠閒漫步';
+            }
+        } else {
+            // 顯示目的地規劃模式
+            document.getElementById('destination-mode').classList.remove('hidden');
+            document.getElementById('wander-mode').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
+
